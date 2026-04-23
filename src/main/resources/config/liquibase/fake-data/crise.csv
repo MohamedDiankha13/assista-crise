@@ -1,0 +1,31 @@
+id;titre;description;type_crise;statut;date_debut;date_fermeture;latitude;longitude;commune;departement;declarant_id
+1;up along aha;../fake-data/blob/hipster.txt;INONDATION;FERMEE;2026-04-22T22:23:07;2026-04-23T10:04:46;-10.69;-5.38;zowie;twine spice beside;1
+2;bashfully wide brr;../fake-data/blob/hipster.txt;AUTRE;ACTIVE;2026-04-23T10:57:25;2026-04-23T13:37:50;-78.94;96.14;save indeed;once;2
+3;since unaccountably;../fake-data/blob/hipster.txt;GLISSEMENT_TERRAIN;ACTIVE;2026-04-23T05:56:58;2026-04-23T13:13:58;11.74;37.03;upon remand;yippee crocodile progress;1
+4;why wobbly huzzah;../fake-data/blob/hipster.txt;AUTRE;ACTIVE;2026-04-23T17:22:40;2026-04-23T08:15:32;10.01;-82.7;aboard;boo yet;1
+5;smart structure;../fake-data/blob/hipster.txt;GLISSEMENT_TERRAIN;ACTIVE;2026-04-23T14:01:08;2026-04-23T01:22:34;-73.88;164.55;epic that interestingly;since nor;2
+6;charter;../fake-data/blob/hipster.txt;AUTRE;ACTIVE;2026-04-23T16:15:20;2026-04-23T11:19:33;-64.98;-54.85;amid rejoin worriedly;drab;1
+7;across new;../fake-data/blob/hipster.txt;INONDATION;FERMEE;2026-04-23T19:17:49;2026-04-23T19:50:59;-8.44;-130.79;unethically abnormally than;political till;2
+8;near;../fake-data/blob/hipster.txt;GLISSEMENT_TERRAIN;ACTIVE;2026-04-23T12:29:49;2026-04-23T01:31:54;50.38;61.36;athwart parallel;old miserably;1
+9;phooey inasmuch;../fake-data/blob/hipster.txt;FEU_FORET;FERMEE;2026-04-23T11:29:49;2026-04-22T23:59:50;60.07;-163.82;failing pish gah;mockingly;1
+10;during;../fake-data/blob/hipster.txt;FEU_FORET;ACTIVE;2026-04-23T18:29:11;2026-04-22T23:03:47;-79.85;-101.5;flight modulo brr;lest;1
+11;strictly obedient;../fake-data/blob/hipster.txt;ACCIDENT_INDUSTRIEL;FERMEE;2026-04-22T20:32:41;2026-04-23T11:04:26;-59.58;-94.79;interior ownership;which;1
+12;worth;../fake-data/blob/hipster.txt;ACCIDENT_INDUSTRIEL;FERMEE;2026-04-23T14:53:09;2026-04-22T22:02:55;9.05;-146.48;pillory doting;whether selfishly;1
+13;fooey until covenant;../fake-data/blob/hipster.txt;AUTRE;FERMEE;2026-04-23T11:54:21;2026-04-23T06:32:45;-1.63;-86.59;moralise duh sorrowful;while fellow formation;2
+14;whose;../fake-data/blob/hipster.txt;GLISSEMENT_TERRAIN;FERMEE;2026-04-23T17:17:04;2026-04-23T10:28:13;-83.1;-94.15;sonar;if;2
+15;boiling rosemary;../fake-data/blob/hipster.txt;ACCIDENT_INDUSTRIEL;FERMEE;2026-04-23T12:45:21;2026-04-23T08:41:49;-36.09;176.57;indeed;overstay rebuke sequester;2
+16;instead boohoo like;../fake-data/blob/hipster.txt;GLISSEMENT_TERRAIN;ACTIVE;2026-04-23T14:23:16;2026-04-23T19:27:21;-24.66;-82.02;cutlet cannon ah;request capsize;2
+17;white openly;../fake-data/blob/hipster.txt;FEU_FORET;ACTIVE;2026-04-23T10:22:00;2026-04-23T04:38:55;-34.02;4.97;round worth;summer quickly merry;1
+18;tarry;../fake-data/blob/hipster.txt;GLISSEMENT_TERRAIN;FERMEE;2026-04-23T16:43:32;2026-04-23T02:18:01;42.62;-39.3;censor ack;athwart;1
+19;safely;../fake-data/blob/hipster.txt;FEU_FORET;FERMEE;2026-04-22T23:28:09;2026-04-23T14:41:47;63.81;-143.81;blaspheme revitalise lawmaker;evince convalesce;1
+20;since service motionless;../fake-data/blob/hipster.txt;INONDATION;ACTIVE;2026-04-23T16:58:04;2026-04-23T18:54:14;87.89;129.93;upside-down;jungle elevation normal;1
+21;volunteer gruesome;../fake-data/blob/hipster.txt;GLISSEMENT_TERRAIN;ACTIVE;2026-04-23T04:54:30;2026-04-23T06:02:47;30.72;146.67;blah baritone;sans regularly;1
+22;consistency premier;../fake-data/blob/hipster.txt;ACCIDENT_INDUSTRIEL;FERMEE;2026-04-23T03:43:04;2026-04-23T13:28:33;-8.61;145.01;square store;clavicle correctly;2
+23;knottily toward failing;../fake-data/blob/hipster.txt;ACCIDENT_INDUSTRIEL;FERMEE;2026-04-23T08:11:09;2026-04-23T02:50:21;81.23;179.36;pilot save;case factorize down;2
+24;adumbrate who;../fake-data/blob/hipster.txt;AUTRE;ACTIVE;2026-04-23T19:50:02;2026-04-23T02:26:52;11.69;-86.5;aha extremely;mosh;1
+25;serene which;../fake-data/blob/hipster.txt;ACCIDENT_INDUSTRIEL;FERMEE;2026-04-22T22:44:24;2026-04-22T22:41:23;-55.37;74.62;beside even once;lobotomise improbable ick;1
+26;quarrelsomely unless brace;../fake-data/blob/hipster.txt;FEU_FORET;ACTIVE;2026-04-23T07:51:02;2026-04-23T00:51:00;84.86;-144.27;untidy sniveling;valiantly neaten comparison;2
+27;industrialize;../fake-data/blob/hipster.txt;ACCIDENT_INDUSTRIEL;ACTIVE;2026-04-23T10:22:21;2026-04-23T09:05:06;34.58;-95.5;zowie ignite;meh via how;2
+28;marathon scramble deprave;../fake-data/blob/hipster.txt;INONDATION;ACTIVE;2026-04-23T05:00:20;2026-04-23T12:48:32;-89.39;-52.37;commonly pfft chubby;sunny;2
+29;from;../fake-data/blob/hipster.txt;AUTRE;ACTIVE;2026-04-23T10:11:45;2026-04-22T22:29:55;14.9;160.52;abnormally;provided nor;1
+30;drat valuable;../fake-data/blob/hipster.txt;INONDATION;ACTIVE;2026-04-23T07:53:57;2026-04-23T06:59:33;-14.76;-179.23;summarise;wilderness;1

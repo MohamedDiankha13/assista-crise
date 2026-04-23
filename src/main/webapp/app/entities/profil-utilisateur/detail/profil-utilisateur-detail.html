@@ -1,0 +1,69 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (profilUtilisateur(); as profilUtilisateurRef) {
+      <div>
+        <h2 data-cy="profilUtilisateurDetailsHeading">
+          <span jhiTranslate="assistaCriseApp.profilUtilisateur.detail.title">Profil Utilisateur</span>
+        </h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ profilUtilisateurRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.profilUtilisateur.telephone">Telephone</span></dt>
+          <dd>
+            <span>{{ profilUtilisateurRef.telephone }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.profilUtilisateur.role">Role</span></dt>
+          <dd>
+            <span [jhiTranslate]="'assistaCriseApp.RoleUtilisateur.' + (profilUtilisateurRef.role ?? 'null')">{{
+              {
+                null: '',
+                SINISTRE: 'SINISTRE',
+                CITOYEN: 'CITOYEN',
+                AUTORITE: 'AUTORITE',
+                AGENT_SECOURS: 'AGENT_SECOURS',
+                ADMINISTRATEUR: 'ADMINISTRATEUR',
+              }[profilUtilisateurRef.role ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.profilUtilisateur.banni">Banni</span></dt>
+          <dd>
+            <span>{{ profilUtilisateurRef.banni }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.profilUtilisateur.dateInscription">Date Inscription</span></dt>
+          <dd>
+            <span>{{ profilUtilisateurRef.dateInscription | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.profilUtilisateur.latitude">Latitude</span></dt>
+          <dd>
+            <span>{{ profilUtilisateurRef.latitude }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.profilUtilisateur.longitude">Longitude</span></dt>
+          <dd>
+            <span>{{ profilUtilisateurRef.longitude }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.profilUtilisateur.user">User</span></dt>
+          <dd>
+            <span>{{ profilUtilisateurRef.user?.login }}</span>
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/profil-utilisateur', profilUtilisateurRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

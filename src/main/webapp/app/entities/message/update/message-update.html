@@ -1,0 +1,143 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-message-heading" data-cy="MessageCreateUpdateHeading" jhiTranslate="assistaCriseApp.message.home.createOrEditLabel">
+        Create or edit a Message
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let contenuRef = editForm.get('contenu')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_contenu" jhiTranslate="assistaCriseApp.message.contenu">Contenu</label>
+          <textarea class="form-control" name="contenu" id="field_contenu" data-cy="contenu" formControlName="contenu"></textarea>
+          @if (contenuRef.invalid && (contenuRef.dirty || contenuRef.touched)) {
+            <div>
+              @if (editForm.get('contenu')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let dateEnvoiRef = editForm.get('dateEnvoi')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_dateEnvoi" jhiTranslate="assistaCriseApp.message.dateEnvoi">Date Envoi</label>
+          <div class="d-flex">
+            <input
+              id="field_dateEnvoi"
+              data-cy="dateEnvoi"
+              type="datetime-local"
+              class="form-control"
+              name="dateEnvoi"
+              formControlName="dateEnvoi"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+          @if (dateEnvoiRef.invalid && (dateEnvoiRef.dirty || dateEnvoiRef.touched)) {
+            <div>
+              @if (editForm.get('dateEnvoi')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+              <small
+                class="form-text text-danger"
+                [hidden]="!editForm.get('dateEnvoi')?.errors?.datetimelocal"
+                jhiTranslate="entity.validation.datetimelocal"
+                >This field should be a date and time.</small
+              >
+            </div>
+          }
+        </div>
+
+        @let luRef = editForm.get('lu')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_lu" jhiTranslate="assistaCriseApp.message.lu">Lu</label>
+          <input type="checkbox" class="form-check" name="lu" id="field_lu" data-cy="lu" formControlName="lu" />
+          @if (luRef.invalid && (luRef.dirty || luRef.touched)) {
+            <div>
+              @if (editForm.get('lu')?.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_demande" jhiTranslate="assistaCriseApp.message.demande">Demande</label>
+          <select
+            class="form-control"
+            id="field_demande"
+            data-cy="demande"
+            name="demande"
+            formControlName="demande"
+            [compareWith]="compareDemande"
+          >
+            @if (!editForm.get('demande')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (demandeOption of demandesSharedCollection(); track $index) {
+              <option [ngValue]="demandeOption">{{ demandeOption.titre }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['demande'])!.invalid && (editForm.get(['demande'])!.dirty || editForm.get(['demande'])!.touched)) {
+          <div>
+            @if (editForm.get(['demande'])?.errors?.required) {
+              <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+            }
+          </div>
+        }
+
+        <div class="mb-3">
+          <label class="form-label" for="field_expediteur" jhiTranslate="assistaCriseApp.message.expediteur">Expediteur</label>
+          <select
+            class="form-control"
+            id="field_expediteur"
+            data-cy="expediteur"
+            name="expediteur"
+            formControlName="expediteur"
+            [compareWith]="compareUser"
+          >
+            @if (!editForm.get('expediteur')!.value) {
+              <option [ngValue]="null" selected></option>
+            }
+            @for (userOption of usersSharedCollection(); track $index) {
+              <option [ngValue]="userOption">{{ userOption.login }}</option>
+            }
+          </select>
+        </div>
+        @if (editForm.get(['expediteur'])!.invalid && (editForm.get(['expediteur'])!.dirty || editForm.get(['expediteur'])!.touched)) {
+          <div>
+            @if (editForm.get(['expediteur'])?.errors?.required) {
+              <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
+            }
+          </div>
+        }
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancel</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

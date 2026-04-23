@@ -1,0 +1,30 @@
+{
+  "assistaCriseApp": {
+    "profilUtilisateur": {
+      "home": {
+        "title": "Profil Utilisateurs",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Profil Utilisateur",
+        "createOrEditLabel": "Create or edit a Profil Utilisateur",
+        "notFound": "No Profil Utilisateurs found"
+      },
+      "created": "A new Profil Utilisateur is created with identifier {{ param }}",
+      "updated": "A Profil Utilisateur is updated with identifier {{ param }}",
+      "deleted": "A Profil Utilisateur is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Profil Utilisateur {{ id }}?"
+      },
+      "detail": {
+        "title": "Profil Utilisateur"
+      },
+      "id": "ID",
+      "telephone": "Telephone",
+      "role": "Role",
+      "banni": "Banni",
+      "dateInscription": "Date Inscription",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "user": "User"
+    }
+  }
+}

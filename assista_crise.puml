@@ -1,0 +1,177 @@
+@startuml AssistaCrise
+
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor LightYellow
+    BorderColor DarkOrange
+    ArrowColor DarkRed
+}
+
+enum RoleUtilisateur {
+    SINISTRE
+    CITOYEN
+    AUTORITE
+    AGENT_SECOURS
+    ADMINISTRATEUR
+}
+
+enum StatutDemande {
+    OUVERTE
+    EN_COURS
+    RESOLUE
+    FERMEE
+}
+
+enum StatutCrise {
+    ACTIVE
+    FERMEE
+}
+
+enum TypeCrise {
+    FEU_FORET
+    INONDATION
+    GLISSEMENT_TERRAIN
+    ACCIDENT_INDUSTRIEL
+    AUTRE
+}
+
+enum TypeDemande {
+    PRET_MATERIEL
+    PRET_VEHICULE
+    DON_VETEMENTS
+    DON_COUCHAGE
+    HEBERGEMENT
+    COUP_DE_MAIN
+    LOCAL_STOCKAGE
+    PRAIRIE_ECURIE
+    AUTRE
+}
+
+class Utilisateur {
+    - id : Long
+    - login : String
+    - motDePasse : String
+    - email : String
+    - nom : String
+    - prenom : String
+    - telephone : String
+    - role : RoleUtilisateur
+    - banni : Boolean
+    - dateInscription : LocalDateTime
+    - latitude : Double
+    - longitude : Double
+}
+
+class Crise {
+    - id : Long
+    - titre : String
+    - description : String
+    - typeCrise : TypeCrise
+    - statut : StatutCrise
+    - dateDebut : LocalDateTime
+    - dateFermeture : LocalDateTime
+    - latitude : Double
+    - longitude : Double
+    - commune : String
+    - departement : String
+}
+
+class Demande {
+    - id : Long
+    - titre : String
+    - description : String
+    - typeDemande : TypeDemande
+    - statut : StatutDemande
+    - dateCreation : LocalDateTime
+    - dateMiseAJour : LocalDateTime
+    - latitude : Double
+    - longitude : Double
+    - archivee : Boolean
+}
+
+class Offre {
+    - id : Long
+    - titre : String
+    - description : String
+    - typeOffre : String
+    - dateCreation : LocalDateTime
+    - dateMiseAJour : LocalDateTime
+    - latitude : Double
+    - longitude : Double
+    - archivee : Boolean
+    - active : Boolean
+}
+
+class Information {
+    - id : Long
+    - titre : String
+    - contenu : String
+    - datePublication : LocalDateTime
+    - dateMiseAJour : LocalDateTime
+    - archivee : Boolean
+}
+
+class Message {
+    - id : Long
+    - contenu : String
+    - dateEnvoi : LocalDateTime
+    - lu : Boolean
+}
+
+class Annonce {
+    - id : Long
+    - titre : String
+    - contenu : String
+    - datePublication : LocalDateTime
+    - archivee : Boolean
+}
+
+' ===== Associations =====
+
+' Autorité déclare une crise
+Utilisateur "1\nautorité" --> "0..*" Crise : déclare >
+
+' Sinistré est touché par une crise
+Utilisateur "0..*\nsinistré" --> "1..*" Crise : est touché par >
+
+' Sinistré saisit des demandes
+Utilisateur "1\nsinistré" --> "0..*" Demande : saisit >
+
+' Citoyen consulte les demandes
+Utilisateur "0..*\ncitoyen" --> "0..*" Demande : consulte >
+
+' Citoyen saisit des offres
+Utilisateur "1\ncitoyen" --> "0..*" Offre : saisit >
+
+' Utilisateur consulte les offres
+Utilisateur "0..*" --> "0..*" Offre : consulte >
+
+' Utilisateur saisit des informations
+Utilisateur "1" --> "0..*" Information : saisit >
+
+' Utilisateur consulte les informations
+Utilisateur "0..*" --> "0..*" Information : consulte >
+
+' Demande est relative à une crise
+Demande "0..*" --> "1" Crise : est relative à >
+
+' Offre est relative à une crise
+Offre "0..*" --> "1" Crise : est relative à >
+
+' Information est relative à une crise
+Information "0..*" --> "1" Crise : est relative à >
+
+' Offre répond à une demande
+Offre "0..*" --> "0..*" Demande : répond à >
+
+' Messages dans le salon de discussion d'une demande
+Message "0..*" --> "1" Demande : appartient à >
+Message "1" --> "1" Utilisateur : envoyé par >
+
+' Administrateur modère les annonces
+Utilisateur "1\nadmin" --> "0..*" Annonce : modère >
+
+' Autorité valide/redirige offres
+Utilisateur "1\nautorité" --> "0..*" Offre : redirige >
+
+@enduml

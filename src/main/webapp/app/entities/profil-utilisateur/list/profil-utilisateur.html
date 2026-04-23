@@ -1,0 +1,152 @@
+<div>
+  <h2 id="page-heading" data-cy="ProfilUtilisateurHeading">
+    <span jhiTranslate="assistaCriseApp.profilUtilisateur.home.title">Profil Utilisateurs</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="assistaCriseApp.profilUtilisateur.home.refreshListLabel">Refresh list</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-profil-utilisateur"
+        [routerLink]="['/profil-utilisateur/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="assistaCriseApp.profilUtilisateur.home.createLabel">Create a new Profil Utilisateur</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  @if (profilUtilisateurs().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="assistaCriseApp.profilUtilisateur.home.notFound">No Profil Utilisateurs found</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="telephone">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.profilUtilisateur.telephone">Telephone</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="role">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.profilUtilisateur.role">Role</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="banni">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.profilUtilisateur.banni">Banni</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="dateInscription">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.profilUtilisateur.dateInscription">Date Inscription</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="latitude">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.profilUtilisateur.latitude">Latitude</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="longitude">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.profilUtilisateur.longitude">Longitude</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="user.login">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.profilUtilisateur.user">User</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (profilUtilisateur of profilUtilisateurs(); track trackId(profilUtilisateur)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/profil-utilisateur', profilUtilisateur.id, 'view']">{{ profilUtilisateur.id }}</a>
+              </td>
+              <td>{{ profilUtilisateur.telephone }}</td>
+              <td [jhiTranslate]="'assistaCriseApp.RoleUtilisateur.' + (profilUtilisateur.role ?? 'null')">
+                {{
+                  {
+                    null: '',
+                    SINISTRE: 'SINISTRE',
+                    CITOYEN: 'CITOYEN',
+                    AUTORITE: 'AUTORITE',
+                    AGENT_SECOURS: 'AGENT_SECOURS',
+                    ADMINISTRATEUR: 'ADMINISTRATEUR',
+                  }[profilUtilisateur.role ?? 'null']
+                }}
+              </td>
+              <td>{{ profilUtilisateur.banni }}</td>
+              <td>{{ profilUtilisateur.dateInscription | formatMediumDatetime }}</td>
+              <td>{{ profilUtilisateur.latitude }}</td>
+              <td>{{ profilUtilisateur.longitude }}</td>
+              <td>
+                {{ profilUtilisateur.user?.login }}
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a
+                    [routerLink]="['/profil-utilisateur', profilUtilisateur.id, 'view']"
+                    class="btn btn-info btn-sm"
+                    data-cy="entityDetailsButton"
+                  >
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">View</span>
+                  </a>
+
+                  <a
+                    [routerLink]="['/profil-utilisateur', profilUtilisateur.id, 'edit']"
+                    class="btn btn-primary btn-sm"
+                    data-cy="entityEditButton"
+                  >
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Edit</span>
+                  </a>
+
+                  <button type="submit" (click)="delete(profilUtilisateur)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

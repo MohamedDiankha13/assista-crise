@@ -1,0 +1,16 @@
+{
+  "assistaCriseApp": {
+    "TypeDemande": {
+      "null": "",
+      "PRET_MATERIEL": "PRET_MATERIEL",
+      "PRET_VEHICULE": "PRET_VEHICULE",
+      "DON_VETEMENTS": "DON_VETEMENTS",
+      "DON_COUCHAGE": "DON_COUCHAGE",
+      "HEBERGEMENT": "HEBERGEMENT",
+      "COUP_DE_MAIN": "COUP_DE_MAIN",
+      "LOCAL_STOCKAGE": "LOCAL_STOCKAGE",
+      "PRAIRIE_ECURIE": "PRAIRIE_ECURIE",
+      "AUTRE": "AUTRE"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "generator-jhipster": {
+    "applicationType": "monolith",
+    "authenticationType": "jwt",
+    "baseName": "assistaCrise",
+    "buildTool": "maven",
+    "databaseType": "sql",
+    "devDatabaseType": "h2Disk",
+    "enableHibernateCache": false,
+    "entities": ["Crise", "Demande", "Offre", "Information", "Message", "ProfilUtilisateur"],
+    "jhipsterVersion": "9.0.0",
+    "jwtSecretKey": "MDczNzBjYWEwZjgwODMzN2Q1YzVkNTA0ZmRiYTgwYTBiNmE1OTZiZTBhMTk1YmEyMDRiNzQ0MWFjMDBkOTg0ODllMmYyODQ1NzUxMzY4YzgyNzFiY2YyYzMxZDhiOTNiNDMxZWNjYjVjYjA3MmUwYzkwYmZkZGMzMDA3NzkyM2E=",
+    "languages": ["en"],
+    "lastLiquibaseTimestamp": 1776976230000,
+    "nativeLanguage": "en",
+    "packageName": "com.mycompany.assista",
+    "prodDatabaseType": "postgresql",
+    "reactive": false
+  }
+}

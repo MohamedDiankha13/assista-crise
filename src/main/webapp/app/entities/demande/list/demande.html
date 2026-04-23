@@ -1,0 +1,208 @@
+<div>
+  <h2 id="page-heading" data-cy="DemandeHeading">
+    <span jhiTranslate="assistaCriseApp.demande.home.title">Demandes</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="assistaCriseApp.demande.home.refreshListLabel">Refresh list</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-demande"
+        [routerLink]="['/demande/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="assistaCriseApp.demande.home.createLabel">Create a new Demande</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  <jhi-filter [filters]="filters" />
+
+  @if (demandes().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="assistaCriseApp.demande.home.notFound">No Demandes found</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="titre">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.demande.titre">Titre</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="description">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.demande.description">Description</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="typeDemande">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.demande.typeDemande">Type Demande</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="statut">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.demande.statut">Statut</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="dateCreation">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.demande.dateCreation">Date Creation</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="dateMiseAJour">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.demande.dateMiseAJour">Date Mise A Jour</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="latitude">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.demande.latitude">Latitude</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="longitude">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.demande.longitude">Longitude</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="archivee">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.demande.archivee">Archivee</span>
+
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="sinistre.login">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.demande.sinistre">Sinistre</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="crise.titre">
+              <div class="d-flex">
+                <span jhiTranslate="assistaCriseApp.demande.crise">Crise</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (demande of demandes(); track trackId(demande)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/demande', demande.id, 'view']">{{ demande.id }}</a>
+              </td>
+              <td>{{ demande.titre }}</td>
+              <td>{{ demande.description }}</td>
+              <td [jhiTranslate]="'assistaCriseApp.TypeDemande.' + (demande.typeDemande ?? 'null')">
+                {{
+                  {
+                    null: '',
+                    PRET_MATERIEL: 'PRET_MATERIEL',
+                    PRET_VEHICULE: 'PRET_VEHICULE',
+                    DON_VETEMENTS: 'DON_VETEMENTS',
+                    DON_COUCHAGE: 'DON_COUCHAGE',
+                    HEBERGEMENT: 'HEBERGEMENT',
+                    COUP_DE_MAIN: 'COUP_DE_MAIN',
+                    LOCAL_STOCKAGE: 'LOCAL_STOCKAGE',
+                    PRAIRIE_ECURIE: 'PRAIRIE_ECURIE',
+                    AUTRE: 'AUTRE',
+                  }[demande.typeDemande ?? 'null']
+                }}
+              </td>
+              <td [jhiTranslate]="'assistaCriseApp.StatutDemande.' + (demande.statut ?? 'null')">
+                {{ { null: '', OUVERTE: 'OUVERTE', EN_COURS: 'EN_COURS', RESOLUE: 'RESOLUE', FERMEE: 'FERMEE' }[demande.statut ?? 'null'] }}
+              </td>
+              <td>{{ demande.dateCreation | formatMediumDatetime }}</td>
+              <td>{{ demande.dateMiseAJour | formatMediumDatetime }}</td>
+              <td>{{ demande.latitude }}</td>
+              <td>{{ demande.longitude }}</td>
+              <td>{{ demande.archivee }}</td>
+              <td>
+                {{ demande.sinistre?.login }}
+              </td>
+              <td>
+                @if (demande.crise) {
+                  <div>
+                    <a [routerLink]="['/crise', demande.crise.id, 'view']">{{ demande.crise.titre }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a [routerLink]="['/demande', demande.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">View</span>
+                  </a>
+
+                  <a [routerLink]="['/demande', demande.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Edit</span>
+                  </a>
+
+                  <button type="submit" (click)="delete(demande)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (demandes().length > 0) {
+    <div>
+      <div class="d-flex justify-content-center">
+        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+      </div>
+
+      <div class="d-flex justify-content-center">
+        <ngb-pagination
+          [collectionSize]="totalItems()"
+          [page]="page()"
+          [pageSize]="itemsPerPage()"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        />
+      </div>
+    </div>
+  }
+</div>

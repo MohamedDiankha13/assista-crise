@@ -1,0 +1,60 @@
+{
+  "annotations": {
+    "changelogDate": "20260423203030"
+  },
+  "applications": ["assistaCrise"],
+  "documentation": "Profil étendu de l'utilisateur (complète le User JHipster).",
+  "dto": "mapstruct",
+  "fields": [
+    {
+      "fieldName": "telephone",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "20"
+    },
+    {
+      "fieldName": "role",
+      "fieldType": "RoleUtilisateur",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "SINISTRE,CITOYEN,AUTORITE,AGENT_SECOURS,ADMINISTRATEUR"
+    },
+    {
+      "fieldName": "banni",
+      "fieldType": "Boolean",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "dateInscription",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "latitude",
+      "fieldType": "Double",
+      "fieldValidateRules": ["min", "max"],
+      "fieldValidateRulesMax": "90",
+      "fieldValidateRulesMin": "-90"
+    },
+    {
+      "fieldName": "longitude",
+      "fieldType": "Double",
+      "fieldValidateRules": ["min", "max"],
+      "fieldValidateRulesMax": "180",
+      "fieldValidateRulesMin": "-180"
+    }
+  ],
+  "name": "ProfilUtilisateur",
+  "relationships": [
+    {
+      "otherEntityField": "login",
+      "otherEntityName": "user",
+      "relationshipName": "user",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-one",
+      "relationshipValidateRules": "required",
+      "relationshipWithBuiltInEntity": true
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

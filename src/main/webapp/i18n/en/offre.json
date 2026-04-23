@@ -1,0 +1,35 @@
+{
+  "assistaCriseApp": {
+    "offre": {
+      "home": {
+        "title": "Offres",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Offre",
+        "createOrEditLabel": "Create or edit a Offre",
+        "notFound": "No Offres found"
+      },
+      "created": "A new Offre is created with identifier {{ param }}",
+      "updated": "A Offre is updated with identifier {{ param }}",
+      "deleted": "A Offre is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Offre {{ id }}?"
+      },
+      "detail": {
+        "title": "Offre"
+      },
+      "id": "ID",
+      "titre": "Titre",
+      "description": "Description",
+      "typeOffre": "Type Offre",
+      "dateCreation": "Date Creation",
+      "dateMiseAJour": "Date Mise A Jour",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "archivee": "Archivee",
+      "active": "Active",
+      "citoyen": "Citoyen",
+      "crise": "Crise",
+      "demandes": "Demandes"
+    }
+  }
+}

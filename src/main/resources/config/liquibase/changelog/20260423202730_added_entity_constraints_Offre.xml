@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+    <!--
+        Added the constraints for entity Offre.
+    -->
+    <changeSet id="20260423202730-2" author="jhipster">
+
+        <addForeignKeyConstraint baseColumnNames="citoyen_id"
+                                 baseTableName="offre"
+                                 constraintName="fk_offre__citoyen_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="crise_id"
+                                 baseTableName="offre"
+                                 constraintName="fk_offre__crise_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="crise"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="offre_id"
+                                 baseTableName="rel_offre__demandes"
+                                 constraintName="fk_rel_offre__demandes__offre_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="offre"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="demandes_id"
+                                 baseTableName="rel_offre__demandes"
+                                 constraintName="fk_rel_offre__demandes__demandes_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="demande"
+                                 />
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,62 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (information(); as informationRef) {
+      <div>
+        <h2 data-cy="informationDetailsHeading"><span jhiTranslate="assistaCriseApp.information.detail.title">Information</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ informationRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.information.titre">Titre</span></dt>
+          <dd>
+            <span>{{ informationRef.titre }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.information.contenu">Contenu</span></dt>
+          <dd>
+            <span>{{ informationRef.contenu }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.information.datePublication">Date Publication</span></dt>
+          <dd>
+            <span>{{ informationRef.datePublication | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.information.dateMiseAJour">Date Mise A Jour</span></dt>
+          <dd>
+            <span>{{ informationRef.dateMiseAJour | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.information.archivee">Archivee</span></dt>
+          <dd>
+            <span>{{ informationRef.archivee }}</span>
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.information.crise">Crise</span></dt>
+          <dd>
+            @if (information()!.crise) {
+              <div>
+                <a [routerLink]="['/crise', information()!.crise?.id, 'view']">{{ informationRef.crise?.titre }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="assistaCriseApp.information.auteur">Auteur</span></dt>
+          <dd>
+            <span>{{ informationRef.auteur?.login }}</span>
+          </dd>
+        </dl>
+
+        <button type="submit" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
+        </button>
+
+        <button type="button" [routerLink]="['/information', informationRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>
