@@ -2,7 +2,7 @@
   "annotations": {
     "changelogDate": "20260423202930"
   },
-  "applications": ["assistaCrise"],
+  "applications": ["*"],
   "documentation": "Message dans le salon de discussion d'une demande.",
   "dto": "mapstruct",
   "fields": [

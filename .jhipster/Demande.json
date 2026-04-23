@@ -2,7 +2,7 @@
   "annotations": {
     "changelogDate": "20260423202630"
   },
-  "applications": ["assistaCrise"],
+  "applications": ["*"],
   "documentation": "Demande d'entraide publiée par un sinistré.",
   "dto": "mapstruct",
   "fields": [

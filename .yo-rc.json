@@ -4,6 +4,7 @@
     "authenticationType": "jwt",
     "baseName": "assistaCrise",
     "buildTool": "maven",
+    "creationTimestamp": 1776983857616,
     "databaseType": "sql",
     "devDatabaseType": "h2Disk",
     "enableHibernateCache": false,

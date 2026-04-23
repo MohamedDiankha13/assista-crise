@@ -2,7 +2,7 @@
   "annotations": {
     "changelogDate": "20260423203030"
   },
-  "applications": ["assistaCrise"],
+  "applications": ["*"],
   "documentation": "Profil étendu de l'utilisateur (complète le User JHipster).",
   "dto": "mapstruct",
   "fields": [
