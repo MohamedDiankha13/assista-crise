@@ -12,6 +12,7 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "information")
+@org.springframework.data.elasticsearch.annotations.Document(indexName = "information")
 @SuppressWarnings("common-java:DuplicatedBlocks")
 public class Information implements Serializable {
 
@@ -22,26 +23,60 @@ public class Information implements Serializable {
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
     @SequenceGenerator(name = "sequenceGenerator")
     @Column(name = "id")
+    @org.springframework.data.elasticsearch.annotations.Field(type = org.springframework.data.elasticsearch.annotations.FieldType.Long)
     private Long id;
 
     @NotNull
     @Size(min = 3, max = 200)
     @Column(name = "titre", length = 200, nullable = false)
+    @org.springframework.data.elasticsearch.annotations.MultiField(
+        mainField = @org.springframework.data.elasticsearch.annotations.Field(
+            type = org.springframework.data.elasticsearch.annotations.FieldType.Text
+        ),
+        otherFields = {
+            @org.springframework.data.elasticsearch.annotations.InnerField(
+                suffix = "keyword",
+                type = org.springframework.data.elasticsearch.annotations.FieldType.Keyword,
+                ignoreAbove = 256
+            ),
+        }
+    )
     private String titre;
 
     @Lob
     @Column(name = "contenu", nullable = false)
+    @org.springframework.data.elasticsearch.annotations.MultiField(
+        mainField = @org.springframework.data.elasticsearch.annotations.Field(
+            type = org.springframework.data.elasticsearch.annotations.FieldType.Text
+        ),
+        otherFields = {
+            @org.springframework.data.elasticsearch.annotations.InnerField(
+                suffix = "keyword",
+                type = org.springframework.data.elasticsearch.annotations.FieldType.Keyword,
+                ignoreAbove = 256
+            ),
+        }
+    )
     private String contenu;
 
     @NotNull
     @Column(name = "date_publication", nullable = false)
+    @org.springframework.data.elasticsearch.annotations.Field(
+        type = org.springframework.data.elasticsearch.annotations.FieldType.Date,
+        format = org.springframework.data.elasticsearch.annotations.DateFormat.date_time
+    )
     private Instant datePublication;
 
     @Column(name = "date_mise_a_jour")
+    @org.springframework.data.elasticsearch.annotations.Field(
+        type = org.springframework.data.elasticsearch.annotations.FieldType.Date,
+        format = org.springframework.data.elasticsearch.annotations.DateFormat.date_time
+    )
     private Instant dateMiseAJour;
 
     @NotNull
     @Column(name = "archivee", nullable = false)
+    @org.springframework.data.elasticsearch.annotations.Field(type = org.springframework.data.elasticsearch.annotations.FieldType.Boolean)
     private Boolean archivee;
 
     @ManyToOne(optional = false)

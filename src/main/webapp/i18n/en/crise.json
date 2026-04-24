@@ -6,6 +6,7 @@
         "refreshListLabel": "Refresh list",
         "createLabel": "Create a new Crise",
         "createOrEditLabel": "Create or edit a Crise",
+        "search": "Search for Crise",
         "notFound": "No Crises found"
       },
       "created": "A new Crise is created with identifier {{ param }}",

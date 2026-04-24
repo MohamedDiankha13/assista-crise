@@ -1,3 +1,20 @@
+application {
+  config {
+    baseName assistaCrise
+    applicationType monolith
+    packageName com.mycompany.assista
+    authenticationType jwt
+    buildTool maven
+    databaseType sql
+    devDatabaseType h2Disk      // Changé de h2 à h2Disk 
+    prodDatabaseType postgresql
+    reactive false              // Ajouté pour corriger l'erreur extraOptions 
+    enableHibernateCache false
+    searchEngine elasticsearch
+  }
+  entities *
+}
+
 /**
  * JDL - Service Assista Crise 🔥🌧️🤝
  * Polytech Grenoble - INFO4 - KAIN8M03 - 2025/2026

@@ -16,6 +16,7 @@
     "nativeLanguage": "en",
     "packageName": "com.mycompany.assista",
     "prodDatabaseType": "postgresql",
-    "reactive": false
+    "reactive": false,
+    "searchEngine": "elasticsearch"
   }
 }

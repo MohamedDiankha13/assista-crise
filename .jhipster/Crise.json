@@ -2,7 +2,7 @@
   "annotations": {
     "changelogDate": "20260423202530"
   },
-  "applications": ["*"],
+  "applications": ["assistaCrise"],
   "documentation": "Représente une crise déclarée par une autorité locale.",
   "dto": "mapstruct",
   "fields": [
@@ -89,6 +89,6 @@
       "relationshipWithBuiltInEntity": true
     }
   ],
-  "searchEngine": "no",
+  "searchEngine": "elasticsearch",
   "service": "serviceImpl"
 }

@@ -1,10 +1,12 @@
 import { HttpClient, HttpResponse, httpResource } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { Observable } from 'rxjs';
+import { Observable, asapScheduler, scheduled } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { createRequestOption } from 'app/core/request/request-util';
+import { SearchWithPagination } from 'app/core/request/request.model';
 import { isPresent } from 'app/core/util/operators';
 import { IUser } from '../user.model';
 
@@ -16,7 +18,7 @@ export class UsersService {
     if (!params) {
       return undefined;
     }
-    return { url: this.resourceUrl, params };
+    return { url: params.query ? this.resourceSearchUrl : this.resourceUrl, params };
   });
   /**
    * This signal holds the list of user that have been fetched. It is updated when the usersResource emits a new value.
@@ -25,6 +27,7 @@ export class UsersService {
   readonly users = computed(() => (this.usersResource.hasValue() ? this.usersResource.value() : []));
   protected readonly applicationConfigService = inject(ApplicationConfigService);
   protected readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/users');
+  protected readonly resourceSearchUrl = this.applicationConfigService.getEndpointFor('api/users/_search');
 }
 
 @Injectable({ providedIn: 'root' })
@@ -38,6 +41,11 @@ export class UserService extends UsersService {
   query(req?: any): Observable<HttpResponse<IUser[]>> {
     const options = createRequestOption(req);
     return this.http.get<IUser[]>(this.resourceUrl, { params: options, observe: 'response' });
+  }
+
+  search(req: SearchWithPagination): Observable<IUser[]> {
+    const options = createRequestOption(req);
+    return this.http.get<IUser[]>(this.resourceSearchUrl, { params: options }).pipe(catchError(() => scheduled([], asapScheduler)));
   }
 
   getUserIdentifier(user: Pick<IUser, 'id'>): number {

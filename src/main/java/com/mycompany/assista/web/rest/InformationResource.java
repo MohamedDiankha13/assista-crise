@@ -6,6 +6,7 @@ import com.mycompany.assista.service.InformationService;
 import com.mycompany.assista.service.criteria.InformationCriteria;
 import com.mycompany.assista.service.dto.InformationDTO;
 import com.mycompany.assista.web.rest.errors.BadRequestAlertException;
+import com.mycompany.assista.web.rest.errors.ElasticsearchExceptionMapper;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
@@ -201,5 +202,28 @@ public class InformationResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * {@code SEARCH  /information/_search?query=:query} : search for the information corresponding
+     * to the query.
+     *
+     * @param query the query of the information search.
+     * @param pageable the pagination information.
+     * @return the result of the search.
+     */
+    @GetMapping("/_search")
+    public ResponseEntity<List<InformationDTO>> searchInformations(
+        @RequestParam("query") String query,
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
+    ) {
+        LOG.debug("REST request to search for a page of Informations for query {}", query);
+        try {
+            Page<InformationDTO> page = informationService.search(query, pageable);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+            return ResponseEntity.ok().headers(headers).body(page.getContent());
+        } catch (RuntimeException e) {
+            throw ElasticsearchExceptionMapper.mapException(e);
+        }
     }
 }

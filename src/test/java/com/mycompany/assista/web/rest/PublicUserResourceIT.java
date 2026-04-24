@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.mycompany.assista.IntegrationTest;
 import com.mycompany.assista.domain.User;
 import com.mycompany.assista.repository.UserRepository;
+import com.mycompany.assista.repository.search.UserSearchRepository;
 import com.mycompany.assista.security.AuthoritiesConstants;
 import com.mycompany.assista.service.UserService;
 import java.util.Objects;
@@ -36,6 +37,14 @@ class PublicUserResourceIT {
 
     @Autowired
     private UserService userService;
+
+    /**
+     * This repository is mocked in the com.mycompany.assista.repository.search test package.
+     *
+     * @see com.mycompany.assista.repository.search.UserSearchRepositoryMockConfiguration
+     */
+    @Autowired
+    private UserSearchRepository mockUserSearchRepository;
 
     @Autowired
     private CacheManager cacheManager;

@@ -95,6 +95,20 @@ describe('Crise Service', () => {
       expect(requests.length).toBe(1);
     });
 
+    it('should handle exceptions for searching a Crise', () => {
+      const queryObject: any = {
+        page: 0,
+        size: 20,
+        query: '',
+        sort: [],
+      };
+      service.search(queryObject).subscribe(() => expectedResult);
+
+      const req = httpMock.expectOne({ method: 'GET' });
+      req.flush(null, { status: 500, statusText: 'Internal Server Error' });
+      expect(expectedResult).toBe(null);
+    });
+
     describe('addCriseToCollectionIfMissing', () => {
       it('should add a Crise to an empty array', () => {
         const crise: ICrise = sampleWithRequiredData;

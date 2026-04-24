@@ -44,10 +44,13 @@ import { DemandeService } from '../service/demande.service';
   ],
 })
 export class Demande implements OnInit {
+  private static readonly NOT_SORTABLE_FIELDS_AFTER_SEARCH = ['titre', 'description', 'typeDemande', 'statut'];
+
   subscription: Subscription | null = null;
   readonly demandes = signal<IDemande[]>([]);
 
   sortState = sortStateSignal({});
+  readonly currentSearch = signal('');
   filters: IFilterOptions = new FilterOptions();
 
   readonly itemsPerPage = signal(ITEMS_PER_PAGE);
@@ -97,6 +100,21 @@ export class Demande implements OnInit {
       .subscribe();
   }
 
+  search(query: string): void {
+    this.page.set(1);
+    this.currentSearch.set(query);
+    const { predicate } = this.sortState();
+    if (query && predicate && Demande.NOT_SORTABLE_FIELDS_AFTER_SEARCH.includes(predicate)) {
+      this.navigateToWithComponentValues(this.getDefaultSortState());
+      return;
+    }
+    this.navigateToWithComponentValues(this.sortState());
+  }
+
+  getDefaultSortState(): SortState {
+    return this.sortService.parseSortParam(this.activatedRoute.snapshot.data[DEFAULT_SORT_DATA]);
+  }
+
   byteSize(base64String: string): string {
     return this.dataUtils.byteSize(base64String);
   }
@@ -122,11 +140,11 @@ export class Demande implements OnInit {
   }
 
   navigateToWithComponentValues(event: SortState): void {
-    this.handleNavigation(this.page(), event, this.filters.filterOptions);
+    this.handleNavigation(this.page(), event, this.filters.filterOptions, this.currentSearch());
   }
 
   navigateToPage(page: number): void {
-    this.handleNavigation(page, this.sortState(), this.filters.filterOptions);
+    this.handleNavigation(page, this.sortState(), this.filters.filterOptions, this.currentSearch());
   }
 
   protected fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
@@ -134,6 +152,13 @@ export class Demande implements OnInit {
     this.page.set(+(page ?? 1));
     this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? data[DEFAULT_SORT_DATA]));
     this.filters.initializeFromParams(params);
+    if (params.has('search') && params.get('search') !== '') {
+      this.currentSearch.set(params.get('search') as string);
+      const { predicate } = this.sortState();
+      if (predicate && Demande.NOT_SORTABLE_FIELDS_AFTER_SEARCH.includes(predicate)) {
+        this.sortState.set({});
+      }
+    }
   }
 
   protected fillComponentAttributesFromResponseBody(data: IDemande[]): IDemande[] {
@@ -150,6 +175,7 @@ export class Demande implements OnInit {
       page: pageToLoad - 1,
       size: this.itemsPerPage(),
       eagerload: true,
+      query: this.currentSearch(),
       sort: this.sortService.buildSortParam(this.sortState()),
     };
     for (const filterOption of this.filters.filterOptions) {
@@ -158,8 +184,9 @@ export class Demande implements OnInit {
     this.demandeService.demandesParams.set(queryObject);
   }
 
-  protected handleNavigation(page: number, sortState: SortState, filterOptions?: IFilterOption[]): void {
+  protected handleNavigation(page: number, sortState: SortState, filterOptions?: IFilterOption[], currentSearch?: string): void {
     const queryParamsObj: any = {
+      search: currentSearch,
       page,
       size: this.itemsPerPage(),
       sort: this.sortService.buildSortParam(sortState),

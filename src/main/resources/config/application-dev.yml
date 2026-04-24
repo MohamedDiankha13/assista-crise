@@ -20,6 +20,11 @@ logging:
     org.hibernate.SQL: DEBUG
     com.mycompany.assista: DEBUG
 
+management:
+  health:
+    elasticsearch:
+      enabled: false
+
 spring:
   devtools:
     restart:
@@ -45,6 +50,8 @@ spring:
     console:
       # JHipster uses a custom h2-console initializer
       enabled: true
+  elasticsearch:
+    uris: http://localhost:9200
   liquibase:
     # Remove 'faker' if you do not want the sample data to be loaded automatically
     contexts: dev, faker

@@ -3,6 +3,7 @@ package com.mycompany.assista.service;
 import com.mycompany.assista.domain.*; // for static metamodels
 import com.mycompany.assista.domain.Offre;
 import com.mycompany.assista.repository.OffreRepository;
+import com.mycompany.assista.repository.search.OffreSearchRepository;
 import com.mycompany.assista.service.criteria.OffreCriteria;
 import com.mycompany.assista.service.dto.OffreDTO;
 import com.mycompany.assista.service.mapper.OffreMapper;
@@ -32,9 +33,12 @@ public class OffreQueryService extends QueryService<Offre> {
 
     private final OffreMapper offreMapper;
 
-    public OffreQueryService(OffreRepository offreRepository, OffreMapper offreMapper) {
+    private final OffreSearchRepository offreSearchRepository;
+
+    public OffreQueryService(OffreRepository offreRepository, OffreMapper offreMapper, OffreSearchRepository offreSearchRepository) {
         this.offreRepository = offreRepository;
         this.offreMapper = offreMapper;
+        this.offreSearchRepository = offreSearchRepository;
     }
 
     /**

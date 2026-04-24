@@ -2,6 +2,7 @@ package com.mycompany.assista.service.impl;
 
 import com.mycompany.assista.domain.Offre;
 import com.mycompany.assista.repository.OffreRepository;
+import com.mycompany.assista.repository.search.OffreSearchRepository;
 import com.mycompany.assista.service.OffreService;
 import com.mycompany.assista.service.dto.OffreDTO;
 import com.mycompany.assista.service.mapper.OffreMapper;
@@ -26,9 +27,12 @@ public class OffreServiceImpl implements OffreService {
 
     private final OffreMapper offreMapper;
 
-    public OffreServiceImpl(OffreRepository offreRepository, OffreMapper offreMapper) {
+    private final OffreSearchRepository offreSearchRepository;
+
+    public OffreServiceImpl(OffreRepository offreRepository, OffreMapper offreMapper, OffreSearchRepository offreSearchRepository) {
         this.offreRepository = offreRepository;
         this.offreMapper = offreMapper;
+        this.offreSearchRepository = offreSearchRepository;
     }
 
     @Override
@@ -36,6 +40,7 @@ public class OffreServiceImpl implements OffreService {
         LOG.debug("Request to save Offre : {}", offreDTO);
         Offre offre = offreMapper.toEntity(offreDTO);
         offre = offreRepository.save(offre);
+        offreSearchRepository.index(offre);
         return offreMapper.toDto(offre);
     }
 
@@ -44,6 +49,7 @@ public class OffreServiceImpl implements OffreService {
         LOG.debug("Request to update Offre : {}", offreDTO);
         Offre offre = offreMapper.toEntity(offreDTO);
         offre = offreRepository.save(offre);
+        offreSearchRepository.index(offre);
         return offreMapper.toDto(offre);
     }
 
@@ -59,6 +65,10 @@ public class OffreServiceImpl implements OffreService {
                 return existingOffre;
             })
             .map(offreRepository::save)
+            .map(savedOffre -> {
+                offreSearchRepository.index(savedOffre);
+                return savedOffre;
+            })
             .map(offreMapper::toDto);
     }
 
@@ -77,5 +87,13 @@ public class OffreServiceImpl implements OffreService {
     public void delete(Long id) {
         LOG.debug("Request to delete Offre : {}", id);
         offreRepository.deleteById(id);
+        offreSearchRepository.deleteFromIndexById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<OffreDTO> search(String query, Pageable pageable) {
+        LOG.debug("Request to search for a page of Offres for query {}", query);
+        return offreSearchRepository.search(query, pageable).map(offreMapper::toDto);
     }
 }

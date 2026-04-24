@@ -3,6 +3,7 @@ package com.mycompany.assista.service;
 import com.mycompany.assista.domain.*; // for static metamodels
 import com.mycompany.assista.domain.Crise;
 import com.mycompany.assista.repository.CriseRepository;
+import com.mycompany.assista.repository.search.CriseSearchRepository;
 import com.mycompany.assista.service.criteria.CriseCriteria;
 import com.mycompany.assista.service.dto.CriseDTO;
 import com.mycompany.assista.service.mapper.CriseMapper;
@@ -32,9 +33,12 @@ public class CriseQueryService extends QueryService<Crise> {
 
     private final CriseMapper criseMapper;
 
-    public CriseQueryService(CriseRepository criseRepository, CriseMapper criseMapper) {
+    private final CriseSearchRepository criseSearchRepository;
+
+    public CriseQueryService(CriseRepository criseRepository, CriseMapper criseMapper, CriseSearchRepository criseSearchRepository) {
         this.criseRepository = criseRepository;
         this.criseMapper = criseMapper;
+        this.criseSearchRepository = criseSearchRepository;
     }
 
     /**

@@ -6,6 +6,7 @@
         "refreshListLabel": "Refresh list",
         "createLabel": "Create a new Information",
         "createOrEditLabel": "Create or edit a Information",
+        "search": "Search for Information",
         "notFound": "No Information found"
       },
       "created": "A new Information is created with identifier {{ param }}",

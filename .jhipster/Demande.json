@@ -2,7 +2,7 @@
   "annotations": {
     "changelogDate": "20260423202630"
   },
-  "applications": ["*"],
+  "applications": ["assistaCrise"],
   "documentation": "Demande d'entraide publiée par un sinistré.",
   "dto": "mapstruct",
   "fields": [
@@ -88,6 +88,6 @@
       "relationshipType": "many-to-many"
     }
   ],
-  "searchEngine": "no",
+  "searchEngine": "elasticsearch",
   "service": "serviceImpl"
 }

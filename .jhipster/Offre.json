@@ -2,7 +2,7 @@
   "annotations": {
     "changelogDate": "20260423202730"
   },
-  "applications": ["*"],
+  "applications": ["assistaCrise"],
   "documentation": "Offre de service ou de matériel proposée par un citoyen.",
   "dto": "mapstruct",
   "fields": [
@@ -88,6 +88,6 @@
       "relationshipType": "many-to-many"
     }
   ],
-  "searchEngine": "no",
+  "searchEngine": "elasticsearch",
   "service": "serviceImpl"
 }

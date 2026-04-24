@@ -3,6 +3,7 @@ package com.mycompany.assista.service;
 import com.mycompany.assista.domain.*; // for static metamodels
 import com.mycompany.assista.domain.Information;
 import com.mycompany.assista.repository.InformationRepository;
+import com.mycompany.assista.repository.search.InformationSearchRepository;
 import com.mycompany.assista.service.criteria.InformationCriteria;
 import com.mycompany.assista.service.dto.InformationDTO;
 import com.mycompany.assista.service.mapper.InformationMapper;
@@ -32,9 +33,16 @@ public class InformationQueryService extends QueryService<Information> {
 
     private final InformationMapper informationMapper;
 
-    public InformationQueryService(InformationRepository informationRepository, InformationMapper informationMapper) {
+    private final InformationSearchRepository informationSearchRepository;
+
+    public InformationQueryService(
+        InformationRepository informationRepository,
+        InformationMapper informationMapper,
+        InformationSearchRepository informationSearchRepository
+    ) {
         this.informationRepository = informationRepository;
         this.informationMapper = informationMapper;
+        this.informationSearchRepository = informationSearchRepository;
     }
 
     /**

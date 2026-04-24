@@ -95,6 +95,20 @@ describe('Offre Service', () => {
       expect(requests.length).toBe(1);
     });
 
+    it('should handle exceptions for searching a Offre', () => {
+      const queryObject: any = {
+        page: 0,
+        size: 20,
+        query: '',
+        sort: [],
+      };
+      service.search(queryObject).subscribe(() => expectedResult);
+
+      const req = httpMock.expectOne({ method: 'GET' });
+      req.flush(null, { status: 500, statusText: 'Internal Server Error' });
+      expect(expectedResult).toBe(null);
+    });
+
     describe('addOffreToCollectionIfMissing', () => {
       it('should add a Offre to an empty array', () => {
         const offre: IOffre = sampleWithRequiredData;

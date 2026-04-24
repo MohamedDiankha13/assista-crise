@@ -2,6 +2,7 @@ package com.mycompany.assista.service.impl;
 
 import com.mycompany.assista.domain.Crise;
 import com.mycompany.assista.repository.CriseRepository;
+import com.mycompany.assista.repository.search.CriseSearchRepository;
 import com.mycompany.assista.service.CriseService;
 import com.mycompany.assista.service.dto.CriseDTO;
 import com.mycompany.assista.service.mapper.CriseMapper;
@@ -26,9 +27,12 @@ public class CriseServiceImpl implements CriseService {
 
     private final CriseMapper criseMapper;
 
-    public CriseServiceImpl(CriseRepository criseRepository, CriseMapper criseMapper) {
+    private final CriseSearchRepository criseSearchRepository;
+
+    public CriseServiceImpl(CriseRepository criseRepository, CriseMapper criseMapper, CriseSearchRepository criseSearchRepository) {
         this.criseRepository = criseRepository;
         this.criseMapper = criseMapper;
+        this.criseSearchRepository = criseSearchRepository;
     }
 
     @Override
@@ -36,6 +40,7 @@ public class CriseServiceImpl implements CriseService {
         LOG.debug("Request to save Crise : {}", criseDTO);
         Crise crise = criseMapper.toEntity(criseDTO);
         crise = criseRepository.save(crise);
+        criseSearchRepository.index(crise);
         return criseMapper.toDto(crise);
     }
 
@@ -44,6 +49,7 @@ public class CriseServiceImpl implements CriseService {
         LOG.debug("Request to update Crise : {}", criseDTO);
         Crise crise = criseMapper.toEntity(criseDTO);
         crise = criseRepository.save(crise);
+        criseSearchRepository.index(crise);
         return criseMapper.toDto(crise);
     }
 
@@ -59,6 +65,10 @@ public class CriseServiceImpl implements CriseService {
                 return existingCrise;
             })
             .map(criseRepository::save)
+            .map(savedCrise -> {
+                criseSearchRepository.index(savedCrise);
+                return savedCrise;
+            })
             .map(criseMapper::toDto);
     }
 
@@ -77,5 +87,13 @@ public class CriseServiceImpl implements CriseService {
     public void delete(Long id) {
         LOG.debug("Request to delete Crise : {}", id);
         criseRepository.deleteById(id);
+        criseSearchRepository.deleteFromIndexById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<CriseDTO> search(String query, Pageable pageable) {
+        LOG.debug("Request to search for a page of Crises for query {}", query);
+        return criseSearchRepository.search(query, pageable).map(criseMapper::toDto);
     }
 }

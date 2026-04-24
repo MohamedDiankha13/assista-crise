@@ -2,10 +2,12 @@ import { HttpClient, HttpResponse, httpResource } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import dayjs from 'dayjs/esm';
-import { Observable, map } from 'rxjs';
+import { Observable, asapScheduler, map, scheduled } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { createRequestOption } from 'app/core/request/request-util';
+import { SearchWithPagination } from 'app/core/request/request.model';
 import { isPresent } from 'app/core/util/operators';
 import { ICrise, NewCrise } from '../crise.model';
 
@@ -30,7 +32,7 @@ export class CrisesService {
     if (!params) {
       return undefined;
     }
-    return { url: this.resourceUrl, params };
+    return { url: params.query ? this.resourceSearchUrl : this.resourceUrl, params };
   });
   /**
    * This signal holds the list of crise that have been fetched. It is updated when the crisesResource emits a new value.
@@ -41,6 +43,7 @@ export class CrisesService {
   );
   protected readonly applicationConfigService = inject(ApplicationConfigService);
   protected readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/crises');
+  protected readonly resourceSearchUrl = this.applicationConfigService.getEndpointFor('api/crises/_search');
 
   protected convertValueFromServer(restCrise: RestCrise): ICrise {
     return {
@@ -87,6 +90,14 @@ export class CriseService extends CrisesService {
 
   delete(id: number): Observable<undefined> {
     return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
+  }
+
+  search(req: SearchWithPagination): Observable<ICrise[]> {
+    const options = createRequestOption(req);
+    return this.http.get<RestCrise[]>(this.resourceSearchUrl, { params: options }).pipe(
+      map(res => this.convertResponseArrayFromServer(res)),
+      catchError(() => scheduled([], asapScheduler)),
+    );
   }
 
   getCriseIdentifier(crise: Pick<ICrise, 'id'>): number {

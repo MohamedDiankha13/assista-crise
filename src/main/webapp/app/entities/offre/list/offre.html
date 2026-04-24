@@ -15,7 +15,7 @@
         [routerLink]="['/offre/new']"
       >
         <fa-icon icon="plus" />
-        <span jhiTranslate="assistaCriseApp.offre.home.createLabel">Create a new Offre</span>
+        <span class="hidden-sm-down" jhiTranslate="assistaCriseApp.offre.home.createLabel">Create a new Offre</span>
       </button>
     </div>
   </h2>
@@ -23,6 +23,32 @@
   <jhi-alert-error />
 
   <jhi-alert />
+
+  <form name="searchForm" class="row row-cols-sm-auto align-items-center">
+    <div class="col-sm-12">
+      <div class="input-group w-100 mt-3">
+        <label class="visually-hidden" for="currentSearch" jhiTranslate="assistaCriseApp.offre.home.search">Search for Offre</label>
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="currentSearch"
+          id="currentSearch"
+          name="currentSearch"
+          placeholder="{{ 'assistaCriseApp.offre.home.search' | translate }}"
+        />
+
+        <button class="btn btn-info" (click)="search(currentSearch())">
+          <fa-icon icon="search" />
+        </button>
+
+        @if (currentSearch()) {
+          <button class="btn btn-danger" (click)="search('')">
+            <fa-icon icon="trash-alt" />
+          </button>
+        }
+      </div>
+    </div>
+  </form>
 
   <jhi-filter [filters]="filters" />
 
@@ -45,22 +71,25 @@
             <th scope="col" jhiSortBy="titre">
               <div class="d-flex">
                 <span jhiTranslate="assistaCriseApp.offre.titre">Titre</span>
-
-                <fa-icon class="p-1" icon="sort" />
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
               </div>
             </th>
             <th scope="col" jhiSortBy="description">
               <div class="d-flex">
                 <span jhiTranslate="assistaCriseApp.offre.description">Description</span>
-
-                <fa-icon class="p-1" icon="sort" />
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
               </div>
             </th>
             <th scope="col" jhiSortBy="typeOffre">
               <div class="d-flex">
                 <span jhiTranslate="assistaCriseApp.offre.typeOffre">Type Offre</span>
-
-                <fa-icon class="p-1" icon="sort" />
+                @if (!currentSearch()) {
+                  <fa-icon class="p-1" icon="sort" />
+                }
               </div>
             </th>
             <th scope="col" jhiSortBy="dateCreation">

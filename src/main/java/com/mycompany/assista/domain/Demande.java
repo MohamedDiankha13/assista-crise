@@ -16,6 +16,7 @@ import java.util.Set;
  */
 @Entity
 @Table(name = "demande")
+@org.springframework.data.elasticsearch.annotations.Document(indexName = "demande")
 @SuppressWarnings("common-java:DuplicatedBlocks")
 public class Demande implements Serializable {
 
@@ -26,32 +27,67 @@ public class Demande implements Serializable {
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
     @SequenceGenerator(name = "sequenceGenerator")
     @Column(name = "id")
+    @org.springframework.data.elasticsearch.annotations.Field(type = org.springframework.data.elasticsearch.annotations.FieldType.Long)
     private Long id;
 
     @NotNull
     @Size(min = 3, max = 200)
     @Column(name = "titre", length = 200, nullable = false)
+    @org.springframework.data.elasticsearch.annotations.MultiField(
+        mainField = @org.springframework.data.elasticsearch.annotations.Field(
+            type = org.springframework.data.elasticsearch.annotations.FieldType.Text
+        ),
+        otherFields = {
+            @org.springframework.data.elasticsearch.annotations.InnerField(
+                suffix = "keyword",
+                type = org.springframework.data.elasticsearch.annotations.FieldType.Keyword,
+                ignoreAbove = 256
+            ),
+        }
+    )
     private String titre;
 
     @Lob
     @Column(name = "description", nullable = false)
+    @org.springframework.data.elasticsearch.annotations.MultiField(
+        mainField = @org.springframework.data.elasticsearch.annotations.Field(
+            type = org.springframework.data.elasticsearch.annotations.FieldType.Text
+        ),
+        otherFields = {
+            @org.springframework.data.elasticsearch.annotations.InnerField(
+                suffix = "keyword",
+                type = org.springframework.data.elasticsearch.annotations.FieldType.Keyword,
+                ignoreAbove = 256
+            ),
+        }
+    )
     private String description;
 
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(name = "type_demande", nullable = false)
+    @org.springframework.data.elasticsearch.annotations.Field(type = org.springframework.data.elasticsearch.annotations.FieldType.Keyword)
     private TypeDemande typeDemande;
 
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(name = "statut", nullable = false)
+    @org.springframework.data.elasticsearch.annotations.Field(type = org.springframework.data.elasticsearch.annotations.FieldType.Keyword)
     private StatutDemande statut;
 
     @NotNull
     @Column(name = "date_creation", nullable = false)
+    @org.springframework.data.elasticsearch.annotations.Field(
+        type = org.springframework.data.elasticsearch.annotations.FieldType.Date,
+        format = org.springframework.data.elasticsearch.annotations.DateFormat.date_time
+    )
     private Instant dateCreation;
 
     @Column(name = "date_mise_a_jour")
+    @org.springframework.data.elasticsearch.annotations.Field(
+        type = org.springframework.data.elasticsearch.annotations.FieldType.Date,
+        format = org.springframework.data.elasticsearch.annotations.DateFormat.date_time
+    )
     private Instant dateMiseAJour;
 
     @NotNull
@@ -68,6 +104,7 @@ public class Demande implements Serializable {
 
     @NotNull
     @Column(name = "archivee", nullable = false)
+    @org.springframework.data.elasticsearch.annotations.Field(type = org.springframework.data.elasticsearch.annotations.FieldType.Boolean)
     private Boolean archivee;
 
     @ManyToOne(optional = false)
@@ -80,6 +117,7 @@ public class Demande implements Serializable {
     private Crise crise;
 
     @ManyToMany(fetch = FetchType.LAZY, mappedBy = "demandeses")
+    @org.springframework.data.annotation.Transient
     @JsonIgnoreProperties(value = { "citoyen", "crise", "demandeses" }, allowSetters = true)
     private Set<Offre> offreses = new HashSet<>();
 

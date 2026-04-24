@@ -11,6 +11,7 @@ services:
       - SPRING_DATASOURCE_USERNAME=assistaCrise
       - SPRING_DATASOURCE_PASSWORD=
       - SPRING_LIQUIBASE_URL=jdbc:postgresql://postgresql:5432/assistaCrise
+      - SPRING_ELASTICSEARCH_URIS=http://elasticsearch:9200
     ports:
       - 127.0.0.1:8080:8080
     healthcheck:
@@ -25,7 +26,13 @@ services:
     depends_on:
       postgresql:
         condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
   postgresql:
     extends:
       file: ./postgresql.yml
       service: postgresql
+  elasticsearch:
+    extends:
+      file: ./elasticsearch.yml
+      service: elasticsearch

@@ -3,6 +3,7 @@ package com.mycompany.assista.web.rest;
 import static com.mycompany.assista.domain.InformationAsserts.*;
 import static com.mycompany.assista.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.hasItem;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -15,6 +16,7 @@ import com.mycompany.assista.domain.Information;
 import com.mycompany.assista.domain.User;
 import com.mycompany.assista.repository.InformationRepository;
 import com.mycompany.assista.repository.UserRepository;
+import com.mycompany.assista.repository.search.InformationSearchRepository;
 import com.mycompany.assista.service.InformationService;
 import com.mycompany.assista.service.dto.InformationDTO;
 import com.mycompany.assista.service.mapper.InformationMapper;
@@ -22,8 +24,11 @@ import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import org.assertj.core.util.IterableUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +39,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.util.Streamable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -65,6 +71,7 @@ class InformationResourceIT {
 
     private static final String ENTITY_API_URL = "/api/information";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
+    private static final String ENTITY_SEARCH_API_URL = "/api/information/_search";
 
     private static Random random = new Random();
     private static AtomicLong longCount = new AtomicLong(random.nextInt() + (2L * Integer.MAX_VALUE));
@@ -86,6 +93,9 @@ class InformationResourceIT {
 
     @Mock
     private InformationService informationServiceMock;
+
+    @Autowired
+    private InformationSearchRepository informationSearchRepository;
 
     @Autowired
     private EntityManager em;
@@ -168,6 +178,7 @@ class InformationResourceIT {
     void cleanup() {
         if (insertedInformation != null) {
             informationRepository.delete(insertedInformation);
+            informationSearchRepository.delete(insertedInformation);
             insertedInformation = null;
         }
     }
@@ -176,6 +187,7 @@ class InformationResourceIT {
     @Transactional
     void createInformation() throws Exception {
         long databaseSizeBeforeCreate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
         // Create the Information
         InformationDTO informationDTO = informationMapper.toDto(information);
         var returnedInformationDTO = om.readValue(
@@ -193,6 +205,13 @@ class InformationResourceIT {
         var returnedInformation = informationMapper.toEntity(returnedInformationDTO);
         assertInformationUpdatableFieldsEquals(returnedInformation, getPersistedInformation(returnedInformation));
 
+        await()
+            .atMost(5, TimeUnit.SECONDS)
+            .untilAsserted(() -> {
+                int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+                assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore + 1);
+            });
+
         insertedInformation = returnedInformation;
     }
 
@@ -204,6 +223,7 @@ class InformationResourceIT {
         InformationDTO informationDTO = informationMapper.toDto(information);
 
         long databaseSizeBeforeCreate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
 
         // An entity with an existing ID cannot be created, so this API call must fail
         restInformationMockMvc
@@ -212,12 +232,15 @@ class InformationResourceIT {
 
         // Validate the Information in the database
         assertSameRepositoryCount(databaseSizeBeforeCreate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void checkTitreIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
         // set the field null
         information.setTitre(null);
 
@@ -229,12 +252,16 @@ class InformationResourceIT {
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
+
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void checkDatePublicationIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
         // set the field null
         information.setDatePublication(null);
 
@@ -246,12 +273,16 @@ class InformationResourceIT {
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
+
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void checkArchiveeIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
         // set the field null
         information.setArchivee(null);
 
@@ -263,6 +294,9 @@ class InformationResourceIT {
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
+
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
@@ -589,6 +623,8 @@ class InformationResourceIT {
         insertedInformation = informationRepository.saveAndFlush(information);
 
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        informationSearchRepository.save(information);
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
 
         // Update the information
         Information updatedInformation = informationRepository.findById(information.getId()).orElseThrow();
@@ -613,12 +649,24 @@ class InformationResourceIT {
         // Validate the Information in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
         assertPersistedInformationToMatchAllProperties(updatedInformation);
+
+        await()
+            .atMost(5, TimeUnit.SECONDS)
+            .untilAsserted(() -> {
+                int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+                assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
+                List<Information> informationSearchList = Streamable.of(informationSearchRepository.findAll()).toList();
+                Information testInformationSearch = informationSearchList.get(searchDatabaseSizeAfter - 1);
+
+                assertInformationAllPropertiesEquals(testInformationSearch, updatedInformation);
+            });
     }
 
     @Test
     @Transactional
     void putNonExistingInformation() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
         information.setId(longCount.incrementAndGet());
 
         // Create the Information
@@ -635,12 +683,15 @@ class InformationResourceIT {
 
         // Validate the Information in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void putWithIdMismatchInformation() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
         information.setId(longCount.incrementAndGet());
 
         // Create the Information
@@ -657,12 +708,15 @@ class InformationResourceIT {
 
         // Validate the Information in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void putWithMissingIdPathParamInformation() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
         information.setId(longCount.incrementAndGet());
 
         // Create the Information
@@ -675,6 +729,8 @@ class InformationResourceIT {
 
         // Validate the Information in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
@@ -745,6 +801,7 @@ class InformationResourceIT {
     @Transactional
     void patchNonExistingInformation() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
         information.setId(longCount.incrementAndGet());
 
         // Create the Information
@@ -761,12 +818,15 @@ class InformationResourceIT {
 
         // Validate the Information in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void patchWithIdMismatchInformation() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
         information.setId(longCount.incrementAndGet());
 
         // Create the Information
@@ -783,12 +843,15 @@ class InformationResourceIT {
 
         // Validate the Information in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void patchWithMissingIdPathParamInformation() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
         information.setId(longCount.incrementAndGet());
 
         // Create the Information
@@ -801,6 +864,8 @@ class InformationResourceIT {
 
         // Validate the Information in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
@@ -808,8 +873,12 @@ class InformationResourceIT {
     void deleteInformation() throws Exception {
         // Initialize the database
         insertedInformation = informationRepository.saveAndFlush(information);
+        informationRepository.save(information);
+        informationSearchRepository.save(information);
 
         long databaseSizeBeforeDelete = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeBefore).isEqualTo(databaseSizeBeforeDelete);
 
         // Delete the information
         restInformationMockMvc
@@ -818,6 +887,28 @@ class InformationResourceIT {
 
         // Validate the database contains one less item
         assertDecrementedRepositoryCount(databaseSizeBeforeDelete);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(informationSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore - 1);
+    }
+
+    @Test
+    @Transactional
+    void searchInformation() throws Exception {
+        // Initialize the database
+        insertedInformation = informationRepository.saveAndFlush(information);
+        informationSearchRepository.save(information);
+
+        // Search the information
+        restInformationMockMvc
+            .perform(get(ENTITY_SEARCH_API_URL + "?query=id:" + information.getId()))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(jsonPath("$.[*].id").value(hasItem(information.getId().intValue())))
+            .andExpect(jsonPath("$.[*].titre").value(hasItem(DEFAULT_TITRE)))
+            .andExpect(jsonPath("$.[*].contenu").value(hasItem(DEFAULT_CONTENU.toString())))
+            .andExpect(jsonPath("$.[*].datePublication").value(hasItem(DEFAULT_DATE_PUBLICATION.toString())))
+            .andExpect(jsonPath("$.[*].dateMiseAJour").value(hasItem(DEFAULT_DATE_MISE_A_JOUR.toString())))
+            .andExpect(jsonPath("$.[*].archivee").value(hasItem(DEFAULT_ARCHIVEE)));
     }
 
     protected long getRepositoryCount() {

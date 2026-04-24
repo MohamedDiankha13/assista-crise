@@ -2,6 +2,7 @@ package com.mycompany.assista.service.impl;
 
 import com.mycompany.assista.domain.Demande;
 import com.mycompany.assista.repository.DemandeRepository;
+import com.mycompany.assista.repository.search.DemandeSearchRepository;
 import com.mycompany.assista.service.DemandeService;
 import com.mycompany.assista.service.dto.DemandeDTO;
 import com.mycompany.assista.service.mapper.DemandeMapper;
@@ -26,9 +27,16 @@ public class DemandeServiceImpl implements DemandeService {
 
     private final DemandeMapper demandeMapper;
 
-    public DemandeServiceImpl(DemandeRepository demandeRepository, DemandeMapper demandeMapper) {
+    private final DemandeSearchRepository demandeSearchRepository;
+
+    public DemandeServiceImpl(
+        DemandeRepository demandeRepository,
+        DemandeMapper demandeMapper,
+        DemandeSearchRepository demandeSearchRepository
+    ) {
         this.demandeRepository = demandeRepository;
         this.demandeMapper = demandeMapper;
+        this.demandeSearchRepository = demandeSearchRepository;
     }
 
     @Override
@@ -36,6 +44,7 @@ public class DemandeServiceImpl implements DemandeService {
         LOG.debug("Request to save Demande : {}", demandeDTO);
         Demande demande = demandeMapper.toEntity(demandeDTO);
         demande = demandeRepository.save(demande);
+        demandeSearchRepository.index(demande);
         return demandeMapper.toDto(demande);
     }
 
@@ -44,6 +53,7 @@ public class DemandeServiceImpl implements DemandeService {
         LOG.debug("Request to update Demande : {}", demandeDTO);
         Demande demande = demandeMapper.toEntity(demandeDTO);
         demande = demandeRepository.save(demande);
+        demandeSearchRepository.index(demande);
         return demandeMapper.toDto(demande);
     }
 
@@ -59,6 +69,10 @@ public class DemandeServiceImpl implements DemandeService {
                 return existingDemande;
             })
             .map(demandeRepository::save)
+            .map(savedDemande -> {
+                demandeSearchRepository.index(savedDemande);
+                return savedDemande;
+            })
             .map(demandeMapper::toDto);
     }
 
@@ -77,5 +91,13 @@ public class DemandeServiceImpl implements DemandeService {
     public void delete(Long id) {
         LOG.debug("Request to delete Demande : {}", id);
         demandeRepository.deleteById(id);
+        demandeSearchRepository.deleteFromIndexById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<DemandeDTO> search(String query, Pageable pageable) {
+        LOG.debug("Request to search for a page of Demandes for query {}", query);
+        return demandeSearchRepository.search(query, pageable).map(demandeMapper::toDto);
     }
 }

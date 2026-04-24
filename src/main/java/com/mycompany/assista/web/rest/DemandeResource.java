@@ -6,6 +6,7 @@ import com.mycompany.assista.service.DemandeService;
 import com.mycompany.assista.service.criteria.DemandeCriteria;
 import com.mycompany.assista.service.dto.DemandeDTO;
 import com.mycompany.assista.web.rest.errors.BadRequestAlertException;
+import com.mycompany.assista.web.rest.errors.ElasticsearchExceptionMapper;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
@@ -197,5 +198,28 @@ public class DemandeResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * {@code SEARCH  /demandes/_search?query=:query} : search for the demande corresponding
+     * to the query.
+     *
+     * @param query the query of the demande search.
+     * @param pageable the pagination information.
+     * @return the result of the search.
+     */
+    @GetMapping("/_search")
+    public ResponseEntity<List<DemandeDTO>> searchDemandes(
+        @RequestParam("query") String query,
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
+    ) {
+        LOG.debug("REST request to search for a page of Demandes for query {}", query);
+        try {
+            Page<DemandeDTO> page = demandeService.search(query, pageable);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+            return ResponseEntity.ok().headers(headers).body(page.getContent());
+        } catch (RuntimeException e) {
+            throw ElasticsearchExceptionMapper.mapException(e);
+        }
     }
 }

@@ -6,6 +6,7 @@ import com.mycompany.assista.service.CriseService;
 import com.mycompany.assista.service.criteria.CriseCriteria;
 import com.mycompany.assista.service.dto.CriseDTO;
 import com.mycompany.assista.web.rest.errors.BadRequestAlertException;
+import com.mycompany.assista.web.rest.errors.ElasticsearchExceptionMapper;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
@@ -197,5 +198,28 @@ public class CriseResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+    /**
+     * {@code SEARCH  /crises/_search?query=:query} : search for the crise corresponding
+     * to the query.
+     *
+     * @param query the query of the crise search.
+     * @param pageable the pagination information.
+     * @return the result of the search.
+     */
+    @GetMapping("/_search")
+    public ResponseEntity<List<CriseDTO>> searchCrises(
+        @RequestParam("query") String query,
+        @org.springdoc.core.annotations.ParameterObject Pageable pageable
+    ) {
+        LOG.debug("REST request to search for a page of Crises for query {}", query);
+        try {
+            Page<CriseDTO> page = criseService.search(query, pageable);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
+            return ResponseEntity.ok().headers(headers).body(page.getContent());
+        } catch (RuntimeException e) {
+            throw ElasticsearchExceptionMapper.mapException(e);
+        }
     }
 }

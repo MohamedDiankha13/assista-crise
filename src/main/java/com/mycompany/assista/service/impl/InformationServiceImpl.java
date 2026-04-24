@@ -2,6 +2,7 @@ package com.mycompany.assista.service.impl;
 
 import com.mycompany.assista.domain.Information;
 import com.mycompany.assista.repository.InformationRepository;
+import com.mycompany.assista.repository.search.InformationSearchRepository;
 import com.mycompany.assista.service.InformationService;
 import com.mycompany.assista.service.dto.InformationDTO;
 import com.mycompany.assista.service.mapper.InformationMapper;
@@ -26,9 +27,16 @@ public class InformationServiceImpl implements InformationService {
 
     private final InformationMapper informationMapper;
 
-    public InformationServiceImpl(InformationRepository informationRepository, InformationMapper informationMapper) {
+    private final InformationSearchRepository informationSearchRepository;
+
+    public InformationServiceImpl(
+        InformationRepository informationRepository,
+        InformationMapper informationMapper,
+        InformationSearchRepository informationSearchRepository
+    ) {
         this.informationRepository = informationRepository;
         this.informationMapper = informationMapper;
+        this.informationSearchRepository = informationSearchRepository;
     }
 
     @Override
@@ -36,6 +44,7 @@ public class InformationServiceImpl implements InformationService {
         LOG.debug("Request to save Information : {}", informationDTO);
         Information information = informationMapper.toEntity(informationDTO);
         information = informationRepository.save(information);
+        informationSearchRepository.index(information);
         return informationMapper.toDto(information);
     }
 
@@ -44,6 +53,7 @@ public class InformationServiceImpl implements InformationService {
         LOG.debug("Request to update Information : {}", informationDTO);
         Information information = informationMapper.toEntity(informationDTO);
         information = informationRepository.save(information);
+        informationSearchRepository.index(information);
         return informationMapper.toDto(information);
     }
 
@@ -59,6 +69,10 @@ public class InformationServiceImpl implements InformationService {
                 return existingInformation;
             })
             .map(informationRepository::save)
+            .map(savedInformation -> {
+                informationSearchRepository.index(savedInformation);
+                return savedInformation;
+            })
             .map(informationMapper::toDto);
     }
 
@@ -77,5 +91,13 @@ public class InformationServiceImpl implements InformationService {
     public void delete(Long id) {
         LOG.debug("Request to delete Information : {}", id);
         informationRepository.deleteById(id);
+        informationSearchRepository.deleteFromIndexById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<InformationDTO> search(String query, Pageable pageable) {
+        LOG.debug("Request to search for a page of Informations for query {}", query);
+        return informationSearchRepository.search(query, pageable).map(informationMapper::toDto);
     }
 }

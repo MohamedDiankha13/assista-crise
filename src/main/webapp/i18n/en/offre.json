@@ -6,6 +6,7 @@
         "refreshListLabel": "Refresh list",
         "createLabel": "Create a new Offre",
         "createOrEditLabel": "Create or edit a Offre",
+        "search": "Search for Offre",
         "notFound": "No Offres found"
       },
       "created": "A new Offre is created with identifier {{ param }}",

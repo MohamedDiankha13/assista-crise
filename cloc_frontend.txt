@@ -1,4 +1,4 @@
-github.com/AlDanial/cloc v 1.98  T=0.21 s (1869.8 files/s, 132158.3 lines/s)
+github.com/AlDanial/cloc v 1.98  T=0.15 s (2527.2 files/s, 178629.9 lines/s)
 -------------------------------------------------------------------------------
 Language                     files          blank        comment           code
 -------------------------------------------------------------------------------

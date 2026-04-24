@@ -2,10 +2,12 @@ import { HttpClient, HttpResponse, httpResource } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import dayjs from 'dayjs/esm';
-import { Observable, map } from 'rxjs';
+import { Observable, asapScheduler, map, scheduled } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { createRequestOption } from 'app/core/request/request-util';
+import { SearchWithPagination } from 'app/core/request/request.model';
 import { isPresent } from 'app/core/util/operators';
 import { IInformation, NewInformation } from '../information.model';
 
@@ -32,7 +34,7 @@ export class InformationsService {
     if (!params) {
       return undefined;
     }
-    return { url: this.resourceUrl, params };
+    return { url: params.query ? this.resourceSearchUrl : this.resourceUrl, params };
   });
   /**
    * This signal holds the list of information that have been fetched. It is updated when the informationsResource emits a new value.
@@ -43,6 +45,7 @@ export class InformationsService {
   );
   protected readonly applicationConfigService = inject(ApplicationConfigService);
   protected readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/information');
+  protected readonly resourceSearchUrl = this.applicationConfigService.getEndpointFor('api/information/_search');
 
   protected convertValueFromServer(restInformation: RestInformation): IInformation {
     return {
@@ -91,6 +94,14 @@ export class InformationService extends InformationsService {
 
   delete(id: number): Observable<undefined> {
     return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
+  }
+
+  search(req: SearchWithPagination): Observable<IInformation[]> {
+    const options = createRequestOption(req);
+    return this.http.get<RestInformation[]>(this.resourceSearchUrl, { params: options }).pipe(
+      map(res => this.convertResponseArrayFromServer(res)),
+      catchError(() => scheduled([], asapScheduler)),
+    );
   }
 
   getInformationIdentifier(information: Pick<IInformation, 'id'>): number {

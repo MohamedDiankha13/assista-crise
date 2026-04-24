@@ -3,6 +3,7 @@ package com.mycompany.assista.web.rest;
 import static com.mycompany.assista.domain.CriseAsserts.*;
 import static com.mycompany.assista.web.rest.TestUtil.createUpdateProxyForBean;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.hasItem;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -16,6 +17,7 @@ import com.mycompany.assista.domain.enumeration.StatutCrise;
 import com.mycompany.assista.domain.enumeration.TypeCrise;
 import com.mycompany.assista.repository.CriseRepository;
 import com.mycompany.assista.repository.UserRepository;
+import com.mycompany.assista.repository.search.CriseSearchRepository;
 import com.mycompany.assista.service.CriseService;
 import com.mycompany.assista.service.dto.CriseDTO;
 import com.mycompany.assista.service.mapper.CriseMapper;
@@ -23,8 +25,11 @@ import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import org.assertj.core.util.IterableUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +40,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.util.Streamable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -83,6 +89,7 @@ class CriseResourceIT {
 
     private static final String ENTITY_API_URL = "/api/crises";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
+    private static final String ENTITY_SEARCH_API_URL = "/api/crises/_search";
 
     private static Random random = new Random();
     private static AtomicLong longCount = new AtomicLong(random.nextInt() + (2L * Integer.MAX_VALUE));
@@ -104,6 +111,9 @@ class CriseResourceIT {
 
     @Mock
     private CriseService criseServiceMock;
+
+    @Autowired
+    private CriseSearchRepository criseSearchRepository;
 
     @Autowired
     private EntityManager em;
@@ -176,6 +186,7 @@ class CriseResourceIT {
     void cleanup() {
         if (insertedCrise != null) {
             criseRepository.delete(insertedCrise);
+            criseSearchRepository.delete(insertedCrise);
             insertedCrise = null;
         }
     }
@@ -184,6 +195,7 @@ class CriseResourceIT {
     @Transactional
     void createCrise() throws Exception {
         long databaseSizeBeforeCreate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         // Create the Crise
         CriseDTO criseDTO = criseMapper.toDto(crise);
         var returnedCriseDTO = om.readValue(
@@ -201,6 +213,13 @@ class CriseResourceIT {
         var returnedCrise = criseMapper.toEntity(returnedCriseDTO);
         assertCriseUpdatableFieldsEquals(returnedCrise, getPersistedCrise(returnedCrise));
 
+        await()
+            .atMost(5, TimeUnit.SECONDS)
+            .untilAsserted(() -> {
+                int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+                assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore + 1);
+            });
+
         insertedCrise = returnedCrise;
     }
 
@@ -212,6 +231,7 @@ class CriseResourceIT {
         CriseDTO criseDTO = criseMapper.toDto(crise);
 
         long databaseSizeBeforeCreate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
 
         // An entity with an existing ID cannot be created, so this API call must fail
         restCriseMockMvc
@@ -220,12 +240,15 @@ class CriseResourceIT {
 
         // Validate the Crise in the database
         assertSameRepositoryCount(databaseSizeBeforeCreate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void checkTitreIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         // set the field null
         crise.setTitre(null);
 
@@ -237,12 +260,16 @@ class CriseResourceIT {
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
+
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void checkTypeCriseIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         // set the field null
         crise.setTypeCrise(null);
 
@@ -254,12 +281,16 @@ class CriseResourceIT {
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
+
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void checkStatutIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         // set the field null
         crise.setStatut(null);
 
@@ -271,12 +302,16 @@ class CriseResourceIT {
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
+
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void checkDateDebutIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         // set the field null
         crise.setDateDebut(null);
 
@@ -288,12 +323,16 @@ class CriseResourceIT {
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
+
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void checkLatitudeIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         // set the field null
         crise.setLatitude(null);
 
@@ -305,12 +344,16 @@ class CriseResourceIT {
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
+
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void checkLongitudeIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         // set the field null
         crise.setLongitude(null);
 
@@ -322,12 +365,16 @@ class CriseResourceIT {
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
+
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void checkCommuneIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         // set the field null
         crise.setCommune(null);
 
@@ -339,12 +386,16 @@ class CriseResourceIT {
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
+
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void checkDepartementIsRequired() throws Exception {
         long databaseSizeBeforeTest = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         // set the field null
         crise.setDepartement(null);
 
@@ -356,6 +407,9 @@ class CriseResourceIT {
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
+
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
@@ -964,6 +1018,8 @@ class CriseResourceIT {
         insertedCrise = criseRepository.saveAndFlush(crise);
 
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        criseSearchRepository.save(crise);
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
 
         // Update the crise
         Crise updatedCrise = criseRepository.findById(crise.getId()).orElseThrow();
@@ -991,12 +1047,24 @@ class CriseResourceIT {
         // Validate the Crise in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
         assertPersistedCriseToMatchAllProperties(updatedCrise);
+
+        await()
+            .atMost(5, TimeUnit.SECONDS)
+            .untilAsserted(() -> {
+                int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+                assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
+                List<Crise> criseSearchList = Streamable.of(criseSearchRepository.findAll()).toList();
+                Crise testCriseSearch = criseSearchList.get(searchDatabaseSizeAfter - 1);
+
+                assertCriseAllPropertiesEquals(testCriseSearch, updatedCrise);
+            });
     }
 
     @Test
     @Transactional
     void putNonExistingCrise() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         crise.setId(longCount.incrementAndGet());
 
         // Create the Crise
@@ -1011,12 +1079,15 @@ class CriseResourceIT {
 
         // Validate the Crise in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void putWithIdMismatchCrise() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         crise.setId(longCount.incrementAndGet());
 
         // Create the Crise
@@ -1033,12 +1104,15 @@ class CriseResourceIT {
 
         // Validate the Crise in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void putWithMissingIdPathParamCrise() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         crise.setId(longCount.incrementAndGet());
 
         // Create the Crise
@@ -1051,6 +1125,8 @@ class CriseResourceIT {
 
         // Validate the Crise in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
@@ -1132,6 +1208,7 @@ class CriseResourceIT {
     @Transactional
     void patchNonExistingCrise() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         crise.setId(longCount.incrementAndGet());
 
         // Create the Crise
@@ -1148,12 +1225,15 @@ class CriseResourceIT {
 
         // Validate the Crise in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void patchWithIdMismatchCrise() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         crise.setId(longCount.incrementAndGet());
 
         // Create the Crise
@@ -1170,12 +1250,15 @@ class CriseResourceIT {
 
         // Validate the Crise in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
     @Transactional
     void patchWithMissingIdPathParamCrise() throws Exception {
         long databaseSizeBeforeUpdate = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
         crise.setId(longCount.incrementAndGet());
 
         // Create the Crise
@@ -1188,6 +1271,8 @@ class CriseResourceIT {
 
         // Validate the Crise in the database
         assertSameRepositoryCount(databaseSizeBeforeUpdate);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore);
     }
 
     @Test
@@ -1195,8 +1280,12 @@ class CriseResourceIT {
     void deleteCrise() throws Exception {
         // Initialize the database
         insertedCrise = criseRepository.saveAndFlush(crise);
+        criseRepository.save(crise);
+        criseSearchRepository.save(crise);
 
         long databaseSizeBeforeDelete = getRepositoryCount();
+        int searchDatabaseSizeBefore = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeBefore).isEqualTo(databaseSizeBeforeDelete);
 
         // Delete the crise
         restCriseMockMvc
@@ -1205,6 +1294,33 @@ class CriseResourceIT {
 
         // Validate the database contains one less item
         assertDecrementedRepositoryCount(databaseSizeBeforeDelete);
+        int searchDatabaseSizeAfter = IterableUtil.sizeOf(criseSearchRepository.findAll());
+        assertThat(searchDatabaseSizeAfter).isEqualTo(searchDatabaseSizeBefore - 1);
+    }
+
+    @Test
+    @Transactional
+    void searchCrise() throws Exception {
+        // Initialize the database
+        insertedCrise = criseRepository.saveAndFlush(crise);
+        criseSearchRepository.save(crise);
+
+        // Search the crise
+        restCriseMockMvc
+            .perform(get(ENTITY_SEARCH_API_URL + "?query=id:" + crise.getId()))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(jsonPath("$.[*].id").value(hasItem(crise.getId().intValue())))
+            .andExpect(jsonPath("$.[*].titre").value(hasItem(DEFAULT_TITRE)))
+            .andExpect(jsonPath("$.[*].description").value(hasItem(DEFAULT_DESCRIPTION.toString())))
+            .andExpect(jsonPath("$.[*].typeCrise").value(hasItem(DEFAULT_TYPE_CRISE.toString())))
+            .andExpect(jsonPath("$.[*].statut").value(hasItem(DEFAULT_STATUT.toString())))
+            .andExpect(jsonPath("$.[*].dateDebut").value(hasItem(DEFAULT_DATE_DEBUT.toString())))
+            .andExpect(jsonPath("$.[*].dateFermeture").value(hasItem(DEFAULT_DATE_FERMETURE.toString())))
+            .andExpect(jsonPath("$.[*].latitude").value(hasItem(DEFAULT_LATITUDE)))
+            .andExpect(jsonPath("$.[*].longitude").value(hasItem(DEFAULT_LONGITUDE)))
+            .andExpect(jsonPath("$.[*].commune").value(hasItem(DEFAULT_COMMUNE)))
+            .andExpect(jsonPath("$.[*].departement").value(hasItem(DEFAULT_DEPARTEMENT)));
     }
 
     protected long getRepositoryCount() {

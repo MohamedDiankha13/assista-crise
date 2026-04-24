@@ -6,6 +6,7 @@
         "refreshListLabel": "Refresh list",
         "createLabel": "Create a new Demande",
         "createOrEditLabel": "Create or edit a Demande",
+        "search": "Search for Demande",
         "notFound": "No Demandes found"
       },
       "created": "A new Demande is created with identifier {{ param }}",

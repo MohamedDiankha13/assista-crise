@@ -2,10 +2,12 @@ import { HttpClient, HttpResponse, httpResource } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import dayjs from 'dayjs/esm';
-import { Observable, map } from 'rxjs';
+import { Observable, asapScheduler, map, scheduled } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 import { ApplicationConfigService } from 'app/core/config/application-config.service';
 import { createRequestOption } from 'app/core/request/request-util';
+import { SearchWithPagination } from 'app/core/request/request.model';
 import { isPresent } from 'app/core/util/operators';
 import { IOffre, NewOffre } from '../offre.model';
 
@@ -30,7 +32,7 @@ export class OffresService {
     if (!params) {
       return undefined;
     }
-    return { url: this.resourceUrl, params };
+    return { url: params.query ? this.resourceSearchUrl : this.resourceUrl, params };
   });
   /**
    * This signal holds the list of offre that have been fetched. It is updated when the offresResource emits a new value.
@@ -41,6 +43,7 @@ export class OffresService {
   );
   protected readonly applicationConfigService = inject(ApplicationConfigService);
   protected readonly resourceUrl = this.applicationConfigService.getEndpointFor('api/offres');
+  protected readonly resourceSearchUrl = this.applicationConfigService.getEndpointFor('api/offres/_search');
 
   protected convertValueFromServer(restOffre: RestOffre): IOffre {
     return {
@@ -87,6 +90,14 @@ export class OffreService extends OffresService {
 
   delete(id: number): Observable<undefined> {
     return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
+  }
+
+  search(req: SearchWithPagination): Observable<IOffre[]> {
+    const options = createRequestOption(req);
+    return this.http.get<RestOffre[]>(this.resourceSearchUrl, { params: options }).pipe(
+      map(res => this.convertResponseArrayFromServer(res)),
+      catchError(() => scheduled([], asapScheduler)),
+    );
   }
 
   getOffreIdentifier(offre: Pick<IOffre, 'id'>): number {
