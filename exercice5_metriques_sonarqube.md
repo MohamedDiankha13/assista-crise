@@ -1,6 +1,5 @@
-# Exercice 5 — Métriques logicielles SonarQube
-## Service Assista Crise — KAIN8M03 2025/2026
-
+#  Métriques logicielles SonarQube
+## Service Assista Crise 
 ---
 
 ## Contexte
@@ -15,6 +14,7 @@ service Assista Crise. L'analyse SonarQube a été lancée via le conteneur Dock
   -Dsonar.login=admin \
   -Dsonar.password=admin
 ```
+Aussi SonarCloud a été utilisé pour pallier le manque d'espace dans la machine.
 
 ---
 
